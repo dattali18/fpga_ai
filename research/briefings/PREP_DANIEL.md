@@ -1,7 +1,7 @@
 ---
 title: "Meeting preparation - Daniel"
 sub-title: "Glossary for the Amir briefing, how to handle the FPGA meeting, and the talk track for the AI meeting"
-author: "Claude Code (implementer), for Daniel Attali"
+author: "Daniel Attali"
 date: "2026-11-26"
 ---
 
@@ -131,6 +131,7 @@ Each term comes with a software analogy where one helps.
 ### 2.2 Three messages (in order)
 
 1. **Function is solid:**
+   
    - bit exact against an independent IEEE reference, on 13 configurations, with random
      backpressure;
    - cycle exact against a closed formula;

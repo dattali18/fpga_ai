@@ -1,7 +1,7 @@
 ---
 title: "Briefing for Amir - EXP001 DPC"
 sub-title: "Design, verification evidence, anticipated review questions with answers, and what we need from an FPGA expert"
-author: "Claude Code (implementer), for Daniel Attali"
+author: "Daniel Attali"
 date: "2026-11-26"
 ---
 
@@ -19,6 +19,7 @@ agents, can produce an FPGA component comparable to professional work.
   power or hardware claim.
 
 Material:
+
 - specification: [DPC_SPECIFICATION.md](../../experiments/exp001/docs/DPC_SPECIFICATION.md);
 - RTL: [dpc.vhd](../../experiments/exp001/rtl/dpc.vhd) (355 lines) and
   [dpc_pkg.vhd](../../experiments/exp001/rtl/dpc_pkg.vhd) (134 lines);
@@ -42,6 +43,7 @@ y[n] = sum_{k=0}^{P-1} conj(r[k]) * x[n+k],   n = 0 .. N_RG-1,   x[m] = 0 for m 
   computed and checked.
 
 **Numerics** (G3):
+
 - IEEE-754 binary32 throughout, round to nearest even, subnormals supported, no
   exception flags.
 - Fixed evaluation order:
@@ -163,7 +165,9 @@ measured) and what is **unknown**.
 
 **Q1. Why time-domain correlation and not FFT-based fast convolution, the usual
 approach for long pulses?**
+
 - **Reasoned:**
+
   - Direct correlation gives a fixed summation order, so the result can be checked bit
     for bit against a simple model. That made verification unambiguous for a first
     experiment.
@@ -175,7 +179,9 @@ approach for long pulses?**
 
 **Q2. Why parallelise over outputs (lanes) rather than taps (a systolic or transposed
 FIR)?**
+
 - **Reasoned:**
+
   - Output lanes keep one sample read and one pulse read per cycle, and they keep each
     output's sequential summation order, which preserves bit exactness.
   - A fully parallel P-tap FIR would reach about 1 output per cycle, but it needs P
@@ -186,6 +192,7 @@ FIR)?**
 
 **Q3. Why block processing with load, compute and output in sequence? Real systems
 stream continuously.**
+
 - The specification chose one block at a time for a clear contract.
 - The 2·N_RG load/unload term is the largest remaining inefficiency at high L:
   - (256,64,8): 512 of 2784 cycles.
@@ -194,6 +201,7 @@ stream continuously.**
 - Planned for M6. Your priorities welcome.
 
 **Q4. Why floating point, not fixed point or block floating point?**
+
 - Decided at planning (D-056, G3): binary32 avoids scaling and bit-growth decisions and
   allows an exact reference and an error bound.
 - **Known cost:** about 8000 LUTs per complex MAC (section 4).
@@ -201,16 +209,19 @@ stream continuously.**
   specification-level trade-off for you to comment on.
 
 **Q5. Are N_RG and P configurable at run time?**
+
 - No, both are generics. A run-time pulse length (P ≤ P_max) or range window would be
   a specification change.
 
 **Q6. What happens in the last group when L does not divide N_RG?**
+
 - The extra lanes compute on padding and are never output (checked with (64,16,3)).
 - For (64,16,64), all 64 outputs are computed in one group (simulation only).
 
 ### 5.2 Numerics
 
 **Q7. Is the result really bit exact, and against what?**
+
 - Yes. Every output word equals the binary32 model that evaluates the same operations
   in the same order (`seq32` in `dpc_ref.py`). That model is cross-checked against a
   NumPy float32 loop.
@@ -220,6 +231,7 @@ stream continuously.**
 - Because each lane uses the same order, results are identical for every L.
 
 **Q8. Were subnormals, NaN, infinity and overflow tested?**
+
 - **Honestly, not in the DPC vectors.**
 - We checked the vector files: no input, pulse or expected output word is subnormal.
   The smallest product is around 2^-76, far from the subnormal range.
@@ -232,6 +244,7 @@ stream continuously.**
   inputs is a known gap.**
 
 **Q9. Why `guard => 3` and `denormalize => true`? They cost logic.**
+
 - These settings give correctly rounded IEEE results with subnormal support. They are
   required for bit exactness against the IEEE model.
 - Flushing subnormals to zero would save logic but break the specification.
@@ -239,6 +252,7 @@ stream continuously.**
 
 **Q10. A pipelined floating-point adder breaks the one-cycle accumulation. How will
 you keep bit exactness?**
+
 - **Reasoned, important for M6:** interleaving independent outputs through a pipelined
   accumulator keeps each output's sequential order, so it stays bit exact.
   - Example: with adder latency D, lane j works on D different outputs in turn.
@@ -249,6 +263,7 @@ you keep bit exactness?**
 ### 5.3 Interface and protocol
 
 **Q11. Is the handshake AXI4-Stream compliant?**
+
 - It follows the AXI-Stream valid/ready rules that matter:
   - a transfer happens when valid and ready are high at the rising edge;
   - no valid depends on any ready;
@@ -258,6 +273,7 @@ you keep bit exactness?**
 - Full compliance is not claimed.
 
 **Q12. `in_ready` depends combinationally on `ref_valid`. Is that a problem?**
+
 - It is deliberate (D-069): a pulse load wins if both arrive in the same idle cycle.
 - Ready depending on valid is allowed by AXI-Stream. Here, though, it crosses two
   channels, which creates an input-to-output combinational path through the block.
@@ -267,6 +283,7 @@ you keep bit exactness?**
 - The alternative, registered mutually exclusive readies, costs one idle cycle.
 
 **Q13. What does backpressure do?**
+
 - `out_ready = 0` only holds the current output; computation of the next group waits.
 - Inputs are refused (`in_ready = 0`) from the last input of a block until its last
   output.
@@ -275,6 +292,7 @@ you keep bit exactness?**
 ### 5.4 Reset, clocking, initialisation
 
 **Q14. Why are the datapath registers and memories not reset?**
+
 - The control state is reset synchronously. Data registers (window, accumulators) and
   memories are always written before they are used:
   - the accumulator input is forced to +0 at k = 0;
@@ -287,12 +305,14 @@ you keep bit exactness?**
 - If your house style requires datapath resets, that is a cheap change.
 
 **Q15. Clock domains, CDC?**
+
 - One clock, no clock-domain crossings, no clock enables. Out-of-context mapping uses
   no I/O buffers or clock buffers.
 
 ### 5.5 Memories and mapping
 
 **Q16. LUTRAM rather than BRAM. Why, and does it scale?**
+
 - Asynchronous reads were chosen so the read data is available in the same cycle,
   which keeps the control simple.
 - **Shown:** every configuration maps to LUTRAM with 0 BRAM. The (256,64) memories use
@@ -306,6 +326,7 @@ you keep bit exactness?**
   architecture change (D-075).
 
 **Q17. 8 DSP48E1 per lane. Is that right?**
+
 - Yes: 4 real multiplications per complex product, each a 24×24-bit mantissa product.
 - One DSP48E1 multiplies 25×18 signed, so each product needs 2. 4 × 2 = 8. Exactly
   8·L in every default mapping.
@@ -313,6 +334,7 @@ you keep bit exactness?**
   multiplication).
 
 **Q18. About 8000 LUTs per complex MAC seems large.**
+
 - Probably yes. The MAC is 7 IEEE operations with full rounding, subnormal and special
   value handling, written as generic behavioural VHDL (float_pkg) with no vendor
   optimisation.
@@ -325,6 +347,7 @@ you keep bit exactness?**
 - **Ask:** compare with your Vivado and Floating-Point IP experience.
 
 **Q19. Which device does it fit?**
+
 - No device is targeted and no fit is claimed. The counts are pre-placement Yosys
   estimates for the 7-series family.
 - (256,64,8) is about 65k logic LUTs plus 64 DSP48E1.
@@ -332,6 +355,7 @@ you keep bit exactness?**
 ### 5.6 Timing and performance
 
 **Q20. What Fmax do you expect?**
+
 - **Unknown.** There are no timing tools, so we make no claim.
 - **Shown:** the longest combinational path has about 750 cells. It runs through one
   lane's MAC: LUTRAM read → multiplier → normalise and round → subtract → normalise and
@@ -340,6 +364,7 @@ you keep bit exactness?**
 - **Ask:** your estimate for a 7-series part, and where to cut first.
 
 **Q21. Where would you pipeline?**
+
 - Planned for M6. Candidates:
   - register the LUTRAM read;
   - pipeline the multipliers using the DSP48E1 internal registers;
@@ -350,11 +375,13 @@ you keep bit exactness?**
   kept.
 
 **Q22. Why not overlap load and output with compute?**
+
 - See Q3. It removes the 2·N_RG term and is the second M6 candidate.
 
 ### 5.7 Verification depth
 
 **Q23. Were the testbenches checked themselves?**
+
 - Yes:
   - every check has a deliberately failing control;
   - the testbench never imports the reference: only vector files and output dumps
@@ -363,6 +390,7 @@ you keep bit exactness?**
     FIFO formal equivalence).
 
 **Q24. Code coverage, formal verification, assertions?**
+
 - There is no code coverage tool and no formal property checking on the DPC.
 - Protocol properties are checked as assertions in the testbench.
 - A formal equivalence check was done earlier for the FIFO building block, not for the
@@ -370,6 +398,7 @@ you keep bit exactness?**
 - Known gap.
 
 **Q25. Post-synthesis and post-implementation simulation?**
+
 - **Done:** GHDL's own synthesized netlist (generic gates, before Yosys mapping),
   simulated with the RTL testbench. Bit and cycle exact for 5 of 6 configurations.
 - **Not done:**
@@ -381,6 +410,7 @@ you keep bit exactness?**
 **Q26. What are the two text rewrites in the netlist simulation, and do they hide
 bugs?**
 - **N1, saturated shift amounts (M4-TOOL-002).**
+-
   - GHDL's VHDL netlist writes float_pkg's normalisation shifts with a 32-bit shift
     amount, converted by `to_integer`. Amounts of 2^31 or more overflow VHDL's integer
     range in simulation only.
@@ -404,6 +434,7 @@ bugs?**
 ### 5.8 Portability and production readiness
 
 **Q27. Will this synthesise correctly in Vivado?**
+
 - **Unknown, and the main portability risk.** Correct hardware depends on the tool
   treating float_pkg's metavalue test as false (Q26):
   - Yosys does;
@@ -414,6 +445,7 @@ bugs?**
   with our testbench. That would settle the question in a few minutes of your time.
 
 **Q28. Would you ship float_pkg in a product?**
+
 - That is your call. It is vendor neutral and was bit exact against IEEE here, but:
   - it is large;
   - it is combinational;
@@ -421,6 +453,7 @@ bugs?**
 - Vendor Floating-Point IP or fixed point is the conventional choice.
 
 **Q29. Coding style issues?**
+
 - Points we already know about:
   - one large clocked process for control and MACs;
   - variables inside the MAC loop;
@@ -432,6 +465,7 @@ bugs?**
 ### 5.9 Tools and reproducibility
 
 **Q30. Which tools, and can I rerun it?**
+
 - All runs are in one Docker image: GHDL 4.1.0, Yosys 0.33, Python 3.12. One command
   per milestone, for example `bash experiments/exp001/tb/run_m4.sh`.
 - Each run writes an evidence folder with a SHA-256 manifest.
@@ -439,6 +473,7 @@ bugs?**
   run.
 
 **Q31. Why was `share` removed? Is the flow still standard?**
+
 - `share` was killed for lack of memory even on the smallest design.
 - The runner proves that the flow used equals the standard `synth_xilinx` coarse step
   minus `share`, by comparing it with Yosys's own help listing.

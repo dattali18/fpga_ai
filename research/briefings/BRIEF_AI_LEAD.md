@@ -1,7 +1,7 @@
 ---
 title: "Briefing - AI-assisted FPGA development"
 sub-title: "How a software engineer without FPGA training builds a verified FPGA component with frontier LLM agents and a human in the loop"
-author: "Claude Code (implementer), for Daniel Attali"
+author: "Daniel Attali"
 date: "2026-11-26"
 ---
 
@@ -14,6 +14,7 @@ experienced software engineer **without FPGA training**, aided by frontier LLM p
 and coding agents, produce an FPGA component comparable to one built by a professional?
 
 **Short answer so far:**
+
 - **Yes for function.** The component computes exactly the right bits in every test.
 - **Not yet known for professional quality.** Speed on a real chip, size and
   production style still need the expert review.
