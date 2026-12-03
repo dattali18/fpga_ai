@@ -1,0 +1,90 @@
+{
+  "id": "envelope_detector_iq",
+  "name": "AXI4-Stream Complex Envelope Detector (Alpha-Max-Beta-Min)",
+  "hdl": "vhdl",
+  "top_entity": "envelope_detector_iq",
+  "tags": [
+    "dsp",
+    "radar",
+    "envelope",
+    "magnitude",
+    "iq",
+    "streaming",
+    "axi4_stream"
+  ],
+  "clocking": {
+    "domain": "aclk",
+    "reset": {
+      "name": "aresetn",
+      "polarity": "active_low",
+      "sync": "synchronous"
+    }
+  },
+  "interfaces": [
+    {
+      "name": "s_axis_iq",
+      "protocol": "axi4_stream",
+      "direction": "slave",
+      "data_width": 32,
+      "has_tready": true,
+      "has_tlast": true
+    },
+    {
+      "name": "m_axis_env",
+      "protocol": "axi4_stream",
+      "direction": "master",
+      "data_width": 16,
+      "has_tready": true,
+      "has_tlast": true
+    }
+  ],
+  "parameters": {
+    "IQ_WIDTH": {
+      "type": "int",
+      "default": 16,
+      "range": [
+        8,
+        32
+      ]
+    },
+    "OUT_WIDTH": {
+      "type": "int",
+      "default": 16,
+      "range": [
+        8,
+        32
+      ]
+    }
+  },
+  "numerics": {
+    "format": "unsigned_uq15_from_signed_q15",
+    "approx": "alpha1_beta3_8"
+  },
+  "temporal": {
+    "initiation_interval": 1,
+    "latency_cycles": 2
+  },
+  "qualification": [
+    {
+      "scope": "simulation",
+      "tool": "ghdl 4.1.0 + cocotb 1.9.2",
+      "target": "generic",
+      "status": "provisional_pending_expert_review",
+      "evidence_path": "library/envelope_detector_iq/evidence/sim.log"
+    },
+    {
+      "scope": "generic_synthesis",
+      "tool": "ghdl --synth + yosys 0.33",
+      "target": "generic",
+      "status": "provisional_pending_expert_review",
+      "evidence_path": "library/envelope_detector_iq/evidence/synth_generic.log"
+    },
+    {
+      "scope": "target_mapping",
+      "tool": "yosys 0.33 synth_xilinx",
+      "target": "xilinx_xc7",
+      "status": "provisional_pending_expert_review",
+      "evidence_path": "library/envelope_detector_iq/evidence/synth_xc7.log"
+    }
+  ]
+}

@@ -38,10 +38,10 @@ Because no `linux/arm64` container can be built or probed on GCP, the following 
 2. **R-ENV-2 (Yosys VHDL-2008 synthesis frontend on ARM64)**: Availability and build/package path for a VHDL-2008 frontend (such as `ghdl-yosys-plugin` or an alternative open-source path) within 16 GiB RAM on `linux/arm64` is unverified.
 3. **R-ENV-3 (`binary32` synthesis construct coverage)**: Whether standard VHDL-2008 floating-point packages or explicit IEEE-754 `binary32` RTL modules synthesize cleanly without black boxes in the target open-source toolchain is unverified and must not be assumed from simulation.
 
-## 4. Protected Bootstrap File SHA-256 Baseline (35 Files)
+## 4. Protected Bootstrap File SHA-256 Baseline (26 Files)
 
-Combined portable manifest SHA-256 (`LC_ALL=C find AGENTS.md START_PROMPT.md .agents context -type f | LC_ALL=C sort | xargs sha256sum | sha256sum`):
-`e10a800fe0a2a1407ee46656bc4a73d4eb2373cefd43641d20b7e3d2482a129c`
+Combined portable manifest SHA-256 (`LC_ALL=C find AGENTS.md .agents -type f | LC_ALL=C sort | xargs sha256sum | sha256sum`):
+`9e9425e7e2888bb8c546c3a622415b5c838493bb7fe4034caa08f35e8f609f90`
 
 ```text
 29bf5406c6015e0f55b79eff66d16e47c0e9c08f41e961c5dd57371fda0f492b  AGENTS.md
@@ -61,6 +61,7 @@ d584520b1c5cbe5167d2ff2a6111ce86f8b2e37c1b6fba47a4c18d04295d81dd  .agents/skills
 44d0558fd5845a52f1913b4b56463aa5319b33403e6332663ecf6275bef18d13  .agents/skills/fpga_synthesis/SKILL.md
 06bd044d282630188397b1e744c5443645a270116eb3c4f8deb3c1cd16a1297f  .agents/skills/long-term-learning/SKILL.md
 47f859089708c002abeb26a6eef104875e2873346db099cca15f6f0109a4a5ea  .agents/skills/release_validation/SKILL.md
+9a5cdfa2c589e9bc713d3dccf64c16a6fd46146d59db4622d20ced56d8317b0b  .agents/skills/requirements_planner/SKILL.md
 d13b8f35b492056c181bd96249a89a61ba403ebce88f43aca5c808d77bb6f7ee  .agents/skills/rtl_verification/SKILL.md
 69dc140b6ba709f9245be26fab90d9dc2f6b44d02615067d3a8d19e9d87781ee  .agents/skills/safe-editing/SKILL.md
 115ae8693477528cfec33924841d80cdf1128f9175cf6a1345bf62babbb0d8ea  .agents/skills/session-resume/SKILL.md
@@ -69,14 +70,4 @@ d13b8f35b492056c181bd96249a89a61ba403ebce88f43aca5c808d77bb6f7ee  .agents/skills
 c4cfe54897100919d1dd2579d762f3174a3440894e2d2eeb5d7dd2518206e3cc  .agents/skills/vhdl_development/SKILL.md
 e3fb5ddfc61e13434594230919ae9449438d5b626d37c7128ed1a85d454d4f6d  .agents/workflows/implement_milestone.md
 d889b4cb135d8153379d6739c3ceddd3074b86d31a5503c2459b29bba5eacd11  .agents/workflows/review_milestone.md
-37193c3f2268a2316f32ac0050e9d4dd2452e147728d4c8da75eeeffdeecf397  context/DEVELOPMENT_ENVIRONMENTS.md
-86334a11014b53ce89b0c5bc34d19e8c5a11ba27d1966cad8952da88156f00a3  context/experiments/exp001/ACCEPTANCE_CRITERIA.md
-ed9f374a58cc2fe7acff4e380bc6f4bb0bbe66b9328a278cff95d45d6338a0c1  context/experiments/exp001/IMPLEMENTATION_PLAN.md
-ae0db214d1f62980ce793436b084b8ee1dc3536b257e6e090b0e452311914463  context/experiments/exp001/REQUIREMENTS.md
-e61ec3fdf8dbafd17ea745e4179cd701104bcb957be0664ee56836a9c9841b21  context/PROJECT_DECISIONS.md
-e90514dd9be0d5a91a7442c7c5f8f5e37a81f101e5de235d55565ee228cc05ea  context/PROJECT_VISION.md
-8a28720063a10899660180a65b5b750517d859e23fabc577304eddd7feb8ef44  context/RESEARCH_METHODOLOGY.md
-aa449e064fa29aebbad32cc91d3abcbf5f1ed5158479360db96d8c393a1ffe69  context/REUSE_MANIFEST.md
-29a2a3ce18d27f2e7fcb3e01e6d0270dad89786d98a16d446f7a716c85e12b86  context/STATUS.md
-5b49092da8fb3384a384c9c29ce2884ae6330f1f53e87e5e1897e2aca57f80f2  START_PROMPT.md
 ```

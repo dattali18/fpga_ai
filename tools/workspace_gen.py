@@ -625,6 +625,115 @@ def generate_workspace(
     return ws_dir, decision, ranked
 
 
+
+def write_verify_runner(ws_dir: Path, comp_name: str) -> None:
+    scripts_dir = ws_dir / "scripts"
+    scripts_dir.mkdir(parents=True, exist_ok=True)
+    runner = scripts_dir / "run_verify.sh"
+    script_body = f"""#!/usr/bin/env bash
+set -euo pipefail
+
+WS_DIR="$(cd "$(dirname "${{BASH_SOURCE[0]}}")/.." && pwd)"
+REPO_ROOT="$(cd "$WS_DIR/../.." && pwd)"
+EVIDENCE_DIR="$WS_DIR/evidence"
+mkdir -p "$EVIDENCE_DIR"
+
+COMP_NAME="{comp_name}"
+SIM_STATUS="skipped"
+GENERIC_SYNTH_STATUS="skipped"
+XC7_SYNTH_STATUS="skipped"
+
+# Tool versions
+{{
+  ghdl --version | head -n 1 || true
+  yosys -V || true
+}} > "$EVIDENCE_DIR/tool_versions.txt"
+
+# 1. Simulation (pytest/cocotb if present, else GHDL TB)
+if ls "$WS_DIR"/tb/test_*.py >/dev/null 2>&1; then
+  if pytest -q "$WS_DIR"/tb/test_*.py > "$EVIDENCE_DIR/sim.log" 2>&1; then
+    SIM_STATUS="pass"
+  else
+    SIM_STATUS="fail"
+  fi
+elif ls "$WS_DIR"/tb/*.vhd >/dev/null 2>&1; then
+  WORK_DIR="$EVIDENCE_DIR/ghdl_work"
+  mkdir -p "$WORK_DIR"
+  if ghdl -a --std=08 --workdir="$WORK_DIR" "$WS_DIR"/rtl/*.vhd "$WS_DIR"/tb/*.vhd > "$EVIDENCE_DIR/sim.log" 2>&1; then
+    TB_TOP=$(basename "$(ls "$WS_DIR"/tb/*.vhd | head -n 1)" .vhd)
+    if ghdl -e --std=08 --workdir="$WORK_DIR" "$TB_TOP" >> "$EVIDENCE_DIR/sim.log" 2>&1 && \
+       ghdl -r --std=08 --workdir="$WORK_DIR" "$TB_TOP" --stop-time=10us >> "$EVIDENCE_DIR/sim.log" 2>&1; then
+      SIM_STATUS="pass"
+    else
+      SIM_STATUS="fail"
+    fi
+  else
+    SIM_STATUS="fail"
+  fi
+fi
+
+# 2. Yosys Generic + Xilinx XC7 OOC Synthesis
+if ls "$WS_DIR"/rtl/*.vhd >/dev/null 2>&1; then
+  if yosys -m ghdl -p "ghdl --std=08 --no-formal $WS_DIR/rtl/*.vhd -e $COMP_NAME; synth -top $COMP_NAME; check -assert; stat" \
+      > "$EVIDENCE_DIR/synth_generic.log" 2>&1; then
+    GENERIC_SYNTH_STATUS="pass"
+  else
+    GENERIC_SYNTH_STATUS="fail"
+  fi
+
+  if yosys -m ghdl -p "ghdl --std=08 --no-formal $WS_DIR/rtl/*.vhd -e $COMP_NAME; synth_xilinx -family xc7 -noiopad -noclkbuf -top $COMP_NAME; check -assert; stat" \
+      > "$EVIDENCE_DIR/synth_xc7.log" 2>&1; then
+    XC7_SYNTH_STATUS="pass"
+  else
+    XC7_SYNTH_STATUS="fail"
+  fi
+fi
+
+# 3. Emit structured JSON evidence report
+python3 - "$EVIDENCE_DIR" "$COMP_NAME" "$SIM_STATUS" "$GENERIC_SYNTH_STATUS" "$XC7_SYNTH_STATUS" <<'PYEOF'
+import json, re, sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ev_dir, comp, sim_st, gen_st, xc7_st = sys.argv[1:6]
+ev_path = Path(ev_dir)
+
+def parse_cells(log_file: Path) -> dict:
+    if not log_file.exists():
+        return {{}}
+    txt = log_file.read_text(errors="replace")
+    cells = {{}}
+    in_cells = False
+    for line in txt.splitlines():
+        if "Number of cells:" in line:
+            in_cells = True
+            continue
+        if in_cells:
+            m = re.match(r"^\\s+(\\S+)\\s+(\\d+)\\s*$", line)
+            if m:
+                cells[m.group(1)] = int(m.group(2))
+            elif line.strip() == "" or not line.startswith(" "):
+                if cells:
+                    break
+    return cells
+
+report = {{
+    "component_name": comp,
+    "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    "sim_status": sim_st,
+    "generic_synth_status": gen_st,
+    "xc7_synth_status": xc7_st,
+    "generic_cell_counts": parse_cells(ev_path / "synth_generic.log"),
+    "xc7_cell_counts": parse_cells(ev_path / "synth_xc7.log"),
+}}
+(ev_path / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+print(json.dumps(report, indent=2))
+PYEOF
+"""
+    runner.write_text(script_body)
+    runner.chmod(0o755)
+
+
 def main() -> int:
     """CLI entry point for Workstream C workspace generation."""
     parser = argparse.ArgumentParser(

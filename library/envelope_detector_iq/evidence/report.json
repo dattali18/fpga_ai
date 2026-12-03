@@ -1,0 +1,28 @@
+{
+  "component_name": "envelope_detector_iq",
+  "timestamp_utc": "2026-12-03T08:02:55.069191+00:00",
+  "sim_status": "pass",
+  "generic_synth_status": "pass",
+  "xc7_synth_status": "pass",
+  "generic_cell_counts": {
+    "$add": 2,
+    "$and": 7,
+    "$ge": 1,
+    "$lt": 2,
+    "$mux": 14,
+    "$neg": 2,
+    "$not": 2,
+    "$or": 2,
+    "$sdffe": 7
+  },
+  "xc7_cell_counts": {
+    "CARRY4": 24,
+    "FDRE": 54,
+    "INV": 70,
+    "LUT2": 35,
+    "LUT3": 72,
+    "LUT4": 2,
+    "LUT5": 2,
+    "LUT6": 32
+  }
+}

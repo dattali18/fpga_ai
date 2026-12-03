@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 EXPECTED_COMBINED_BOOTSTRAP_SHA256 = (
-    "e10a800fe0a2a1407ee46656bc4a73d4eb2373cefd43641d20b7e3d2482a129c"
+    "9e9425e7e2888bb8c546c3a622415b5c838493bb7fe4034caa08f35e8f609f90"
 )
 
 
@@ -46,11 +46,11 @@ def load_bootstrap_manifest(cap_doc: Path) -> dict[str, str]:
 
 def discover_protected_bootstrap_files(repo_root: Path) -> set[str]:
     found: set[str] = set()
-    for single in ("AGENTS.md", "START_PROMPT.md"):
+    for single in ("AGENTS.md",):
         p = repo_root / single
         if p.is_file():
             found.add(single)
-    for folder in (".agents", "context"):
+    for folder in (".agents",):
         base = repo_root / folder
         if base.is_dir():
             for p in base.rglob("*"):

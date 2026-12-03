@@ -1,0 +1,66 @@
+{
+  "schema_version": "0.1-poc",
+  "metadata": {
+    "component_name": "envelope_detector_iq",
+    "domain": "radar_dsp",
+    "status": "provisional_pending_expert_review"
+  },
+  "functional_summary": "AXI4-Stream complex IQ envelope (magnitude) detector using multiplier-free alpha-max-plus-beta-min approximation (alpha=1, beta=3/8).",
+  "clocking": {
+    "domain": "aclk",
+    "freq_mhz": 150.0,
+    "reset": {
+      "name": "aresetn",
+      "polarity": "active_low",
+      "sync": "synchronous"
+    }
+  },
+  "interfaces": [
+    {
+      "name": "s_axis_iq",
+      "protocol": "axi4_stream",
+      "direction": "slave",
+      "data_width": 32,
+      "packing": "tdata=Q (signed 16b), tdata[15:0]=I (signed 16b)",
+      "has_tready": true,
+      "has_tlast": true
+    },
+    {
+      "name": "m_axis_env",
+      "protocol": "axi4_stream",
+      "direction": "master",
+      "data_width": 16,
+      "packing": "tdata[15:0]=magnitude (unsigned 16b)",
+      "has_tready": true,
+      "has_tlast": true
+    }
+  ],
+  "parameters": {
+    "IQ_WIDTH": 16,
+    "OUT_WIDTH": 16,
+    "APPROX_MODE": "alpha1_beta3_8"
+  },
+  "numerics": {
+    "signed": false,
+    "input_format": "signed_Q1.15_complex",
+    "output_format": "unsigned_UQ1.15",
+    "rounding": "truncate_shift",
+    "overflow": "saturate_uint16"
+  },
+  "temporal": {
+    "initiation_interval": 1,
+    "max_latency_cycles": 4,
+    "tlast_behavior": "pipeline_aligned_passthrough"
+  },
+  "provenance": {
+    "functional_summary": "user_explicit",
+    "interfaces": "user_confirmed_default",
+    "clocking": "user_confirmed_default",
+    "APPROX_MODE": "assumed_needs_expert_review",
+    "numerics.overflow": "assumed_needs_expert_review"
+  },
+  "expert_review_items": [
+    "Confirm alpha=1, beta=3/8 shift-add approximation (~3.1% peak magnitude error) is acceptable vs. CORDIC or exact sqrt(I^2+Q^2).",
+    "Confirm unsigned 16-bit saturating output (clamping -32768 + j*-32768 to 0xFFFF) matches downstream CFAR/threshold input."
+  ]
+}

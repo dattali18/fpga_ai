@@ -1,0 +1,6 @@
+timestamp_utc=2026-12-03T07:46:09Z
+uname=Linux 6.8.0-117-generic aarch64 GNU/Linux
+GHDL 4.1.0 (Ubuntu 4.1.0+dfsg-0ubuntu2.1) [Dunoon edition]
+ Compiled with GNAT Version: 13.3.0
+Yosys 0.33 (git sha1 2584903a060)
+pytest 8.3.3
