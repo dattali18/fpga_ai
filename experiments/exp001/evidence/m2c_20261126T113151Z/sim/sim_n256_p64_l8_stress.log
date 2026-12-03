@@ -1,3 +1,0 @@
-vectors/dpc_n256_p64.txt: 7 transactions, 1792 outputs, 41240 checks, 0 errors
-PASS: vectors/dpc_n256_p64.txt
-simulation finished @213580ns

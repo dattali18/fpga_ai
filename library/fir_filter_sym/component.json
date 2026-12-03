@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1-poc",
+  "id": "fir_filter_sym",
+  "hdl": "vhdl",
+  "hdl_standard": "vhdl-2008",
+  "top_entity": "fir_filter_sym",
+  "rtl_files": [
+    "fir_filter_sym.vhd"
+  ],
+  "metadata": {
+    "name": "Symmetric FIR Filter",
+    "version": "0.1.0-mock",
+    "author": "fpga_ai PoC"
+  },
+  "functional_summary": "Streaming symmetric linear-phase FIR filter over AXI4-Stream using folded systolic multiply-accumulate stages with II=1 throughput.",
+  "tags": [
+    "dsp",
+    "fir",
+    "filter",
+    "axi4_stream",
+    "symmetric"
+  ],
+  "dependencies": [
+    "ieee.std_logic_1164",
+    "ieee.numeric_std"
+  ],
+  "clocking": {
+    "domain": "clk",
+    "freq_mhz": null,
+    "reset_name": "rst_n",
+    "reset_polarity": "active_low",
+    "reset_sync": true
+  },
+  "interfaces": [
+    {
+      "name": "s_axis",
+      "protocol": "axi4_stream",
+      "direction": "slave",
+      "data_width": "DATA_WIDTH",
+      "has_tready": true,
+      "has_tlast": true
+    },
+    {
+      "name": "m_axis",
+      "protocol": "axi4_stream",
+      "direction": "master",
+      "data_width": "DATA_WIDTH",
+      "has_tready": true,
+      "has_tlast": true
+    }
+  ],
+  "numerics": {
+    "signed": true,
+    "format": "fixed_q15",
+    "rounding": "round_nearest",
+    "overflow": "saturate"
+  },
+  "temporal": {
+    "initiation_interval": 1,
+    "max_latency_cycles": "NUM_TAPS / 2 + 3"
+  },
+  "parameters": {
+    "DATA_WIDTH": {
+      "type": "positive",
+      "default": 16,
+      "min": 8,
+      "max": 32
+    },
+    "NUM_TAPS": {
+      "type": "positive",
+      "default": 16,
+      "min": 4,
+      "max": 128
+    }
+  },
+  "qualification": [
+    {
+      "scope": "simulation",
+      "tool": "ghdl 4.1.0",
+      "target": "generic",
+      "status": "PASS",
+      "evidence_path": "mock://library/fir_filter_sym/README.md"
+    },
+    {
+      "scope": "generic_synthesis",
+      "tool": "ghdl --synth + yosys 0.33",
+      "target": "generic",
+      "status": "PASS",
+      "evidence_path": "mock://library/fir_filter_sym/README.md"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1-poc",
+  "metadata": {
+    "component_name": "peak_detector_ts",
+    "domain": "signal_detection",
+    "status": "provisional_pending_expert_review"
+  },
+  "functional_summary": "AXI4-Stream peak detector with programmable threshold and timestamp output for threshold-crossing events.",
+  "clocking": {
+    "domain": "aclk",
+    "freq_mhz": 200.0,
+    "reset": {
+      "name": "aresetn",
+      "polarity": "active_low",
+      "sync": "synchronous"
+    }
+  },
+  "interfaces": [
+    {
+      "name": "s_axis_samples",
+      "protocol": "axi4_stream",
+      "direction": "slave",
+      "data_width": 32,
+      "has_tready": true,
+      "has_tlast": true
+    },
+    {
+      "name": "m_axis_peaks",
+      "protocol": "axi4_stream",
+      "direction": "master",
+      "data_width": 64,
+      "has_tready": true,
+      "has_tlast": true
+    }
+  ],
+  "parameters": {
+    "SAMPLE_WIDTH": 32,
+    "TIMESTAMP_WIDTH": 32,
+    "WINDOW_SIZE": 16
+  },
+  "numerics": {
+    "signed": false,
+    "input_format": "unsigned_magnitude",
+    "output_format": "packed_peak_timestamp",
+    "rounding": "none",
+    "overflow": "none"
+  },
+  "temporal": {
+    "initiation_interval": 1,
+    "max_latency_cycles": 4
+  },
+  "provenance": {
+    "SAMPLE_WIDTH": "user_explicit",
+    "TIMESTAMP_WIDTH": "assumed_needs_expert_review",
+    "WINDOW_SIZE": "assumed_needs_expert_review",
+    "clocking": "user_explicit",
+    "interfaces": "user_explicit",
+    "temporal.initiation_interval": "user_confirmed_default"
+  },
+  "expert_review_items": [
+    "Confirm 32-bit free-running sample counter vs. frame-relative timestamp reset on TLAST.",
+    "Confirm programmable threshold register interface (AXI4-Lite vs. static generic)."
+  ]
+}

@@ -1,0 +1,74 @@
+# Workstream A: Specification Compiler Intermediate Representation (Spec IR) Template
+# Mock schema template for PoC validation.
+# Allowed provenance values: user_explicit | user_confirmed_default | derived
+
+schema_version: "0.1-poc"
+
+metadata:
+  name: "<component_or_design_name>"
+  version: "0.1.0"
+  author: "<author>"
+  created_at: "YYYY-MM-DD"
+
+functional_summary: "<Concise hardware-level behavioral description>"
+
+clocking:
+  domain: "clk"
+  freq_mhz: 100.0
+  reset_name: "rst_n"
+  reset_polarity: "active_low"   # active_low | active_high
+  reset_sync: true               # true (synchronous) | false (asynchronous)
+
+interfaces:
+  - name: "s_axis"
+    protocol: "axi4_stream"      # axi4_stream | valid_ready | native
+    direction: "slave"           # slave | master | input | output
+    data_width: 32
+    has_tready: true
+    has_tlast: true
+  - name: "m_axis"
+    protocol: "axi4_stream"
+    direction: "master"
+    data_width: 32
+    has_tready: true
+    has_tlast: true
+
+numerics:
+  signed: true
+  format: "fixed_q15"            # e.g., raw_bits | fixed_q15 | ieee754_binary32 | complex_ieee754_binary32
+  rounding: "round_nearest"      # none | truncate | round_nearest
+  overflow: "saturate"           # none | wrap | saturate | ieee754_default
+
+temporal:
+  initiation_interval: 1         # cycles between accepted inputs (II)
+  max_latency_cycles: 16         # upper bound on input-to-output latency
+
+parameters:
+  DATA_WIDTH:
+    type: "integer"
+    value: 32
+    min: 8
+    max: 64
+
+provenance:
+  functional_summary: "user_explicit"
+  clocking.domain: "user_confirmed_default"
+  clocking.freq_mhz: "user_explicit"
+  clocking.reset_name: "user_confirmed_default"
+  clocking.reset_polarity: "user_confirmed_default"
+  clocking.reset_sync: "user_confirmed_default"
+  interfaces.s_axis.protocol: "user_explicit"
+  interfaces.s_axis.data_width: "user_explicit"
+  interfaces.s_axis.has_tready: "user_confirmed_default"
+  interfaces.s_axis.has_tlast: "derived"
+  interfaces.m_axis.protocol: "user_explicit"
+  interfaces.m_axis.data_width: "derived"
+  interfaces.m_axis.has_tready: "user_confirmed_default"
+  interfaces.m_axis.has_tlast: "derived"
+  numerics.signed: "user_explicit"
+  numerics.format: "user_explicit"
+  numerics.rounding: "user_confirmed_default"
+  numerics.overflow: "user_confirmed_default"
+  temporal.initiation_interval: "user_explicit"
+  temporal.max_latency_cycles: "derived"
+  parameters.DATA_WIDTH: "user_explicit"

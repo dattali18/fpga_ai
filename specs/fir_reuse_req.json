@@ -1,0 +1,61 @@
+{
+  "schema_version": "0.1-poc",
+  "metadata": {
+    "component_name": "fir_filter_sym_32",
+    "domain": "dsp",
+    "status": "approved"
+  },
+  "functional_summary": "Streaming symmetric linear-phase FIR filter over AXI4-Stream with Q1.15 fixed-point numerics and II=1 throughput.",
+  "clocking": {
+    "domain": "clk",
+    "freq_mhz": 100.0,
+    "reset": {
+      "name": "rst_n",
+      "polarity": "active_low",
+      "sync": "synchronous"
+    }
+  },
+  "interfaces": [
+    {
+      "name": "s_axis",
+      "protocol": "axi4_stream",
+      "direction": "slave",
+      "data_width": 32,
+      "has_tready": true,
+      "has_tlast": true
+    },
+    {
+      "name": "m_axis",
+      "protocol": "axi4_stream",
+      "direction": "master",
+      "data_width": 32,
+      "has_tready": true,
+      "has_tlast": true
+    }
+  ],
+  "parameters": {
+    "DATA_WIDTH": 32,
+    "NUM_TAPS": 32
+  },
+  "numerics": {
+    "signed": true,
+    "input_format": "Q1.15",
+    "output_format": "Q1.15",
+    "rounding": "round_nearest",
+    "overflow": "saturate"
+  },
+  "temporal": {
+    "initiation_interval": 1,
+    "max_latency_cycles": 19
+  },
+  "provenance": {
+    "DATA_WIDTH": "user_explicit",
+    "NUM_TAPS": "user_explicit",
+    "clocking": "user_confirmed_default",
+    "interfaces.protocol": "user_explicit",
+    "numerics": "user_explicit",
+    "temporal.initiation_interval": "user_explicit",
+    "temporal.max_latency_cycles": "derived (NUM_TAPS / 2 + 3)"
+  },
+  "expert_review_items": []
+}

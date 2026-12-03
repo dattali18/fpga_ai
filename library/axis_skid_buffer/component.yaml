@@ -1,0 +1,76 @@
+schema_version: "0.1-poc"
+
+id: "axis_skid_buffer"
+hdl: "vhdl"
+hdl_standard: "vhdl-2008"
+top_entity: "axis_skid_buffer"
+rtl_files:
+  - "axis_skid_buffer.vhd"
+
+metadata:
+  name: "AXI4-Stream Skid Buffer"
+  version: "0.1.0-mock"
+  author: "fpga_ai PoC"
+
+functional_summary: >
+  Single-stage AXI4-Stream skid buffer providing full valid/ready registered
+  timing isolation (cut combinational backpressure path) at II=1 throughput.
+
+tags:
+  - "axi4_stream"
+  - "skid_buffer"
+  - "pipeline"
+  - "timing_isolation"
+
+dependencies:
+  - "ieee.std_logic_1164"
+
+clocking:
+  domain: "clk"
+  freq_mhz: null
+  reset_name: "rst_n"
+  reset_polarity: "active_low"
+  reset_sync: true
+
+interfaces:
+  - name: "s_axis"
+    protocol: "axi4_stream"
+    direction: "slave"
+    data_width: "DATA_WIDTH"
+    has_tready: true
+    has_tlast: true
+  - name: "m_axis"
+    protocol: "axi4_stream"
+    direction: "master"
+    data_width: "DATA_WIDTH"
+    has_tready: true
+    has_tlast: true
+
+numerics:
+  signed: false
+  format: "raw_bits"
+  rounding: "none"
+  overflow: "none"
+
+temporal:
+  initiation_interval: 1
+  max_latency_cycles: 1
+
+parameters:
+  DATA_WIDTH:
+    type: "positive"
+    default: 32
+    min: 8
+    max: 64
+
+qualification:
+  - scope: "simulation"
+    tool: "ghdl 4.1.0"
+    target: "generic"
+    status: "PASS"
+    evidence_path: "mock://library/axis_skid_buffer/README.md"
+  - scope: "generic_synthesis"
+    tool: "ghdl --synth + yosys 0.33"
+    target: "generic"
+    status: "PASS"
+    evidence_path: "mock://library/axis_skid_buffer/README.md"

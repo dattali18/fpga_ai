@@ -1,0 +1,75 @@
+# Workstream C: Component Retrieval & Workspace Generator Manifest Schema Template
+# Mock component manifest schema aligned with schemas/spec_ir.yaml.
+
+schema_version: "0.1-poc"
+
+id: "<unique_component_id>"
+hdl: "vhdl"                      # vhdl | verilog
+hdl_standard: "vhdl-2008"        # e.g., vhdl-2008 | verilog-2001 | systemverilog-2012
+top_entity: "<top_entity_name>"
+rtl_files:
+  - "<relative/path/to/file.vhd>"
+
+metadata:
+  name: "<Human-readable component name>"
+  version: "0.1.0"
+  author: "<author>"
+
+functional_summary: "<Concise summary of hardware behavior and constraints>"
+
+tags:
+  - "<domain_tag>"
+  - "<protocol_tag>"
+
+dependencies:
+  - "<ieee.std_logic_1164 | component_id>"
+
+clocking:
+  domain: "clk"
+  freq_mhz: null                 # null if uncharacterized, or numeric Fmax/target
+  reset_name: "rst_n"
+  reset_polarity: "active_low"   # active_low | active_high
+  reset_sync: true               # true | false
+
+interfaces:
+  - name: "s_axis"
+    protocol: "axi4_stream"      # axi4_stream | valid_ready | native
+    direction: "slave"           # slave | master
+    data_width: "DATA_WIDTH"     # integer or parameter name
+    has_tready: true
+    has_tlast: true
+  - name: "m_axis"
+    protocol: "axi4_stream"
+    direction: "master"
+    data_width: "DATA_WIDTH"
+    has_tready: true
+    has_tlast: true
+
+numerics:
+  signed: false
+  format: "raw_bits"
+  rounding: "none"
+  overflow: "none"
+
+temporal:
+  initiation_interval: 1
+  max_latency_cycles: 1          # integer or formula string
+
+parameters:
+  DATA_WIDTH:
+    type: "positive"
+    default: 32
+    min: 8
+    max: 64
+
+qualification:
+  - scope: "simulation"          # simulation | generic_synthesis | target_mapping | postsyn_simulation
+    tool: "ghdl 4.1.0"
+    target: "generic"
+    status: "PASS"               # PASS | PARTIAL | FAIL | BLOCKED | NOT_RUN
+    evidence_path: "<relative/or/archive/path>"
+  - scope: "generic_synthesis"
+    tool: "ghdl --synth + yosys 0.33"
+    target: "generic"
+    status: "PASS"
+    evidence_path: "<relative/or/archive/path>"

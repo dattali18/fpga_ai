@@ -1,0 +1,149 @@
+{
+  "schema_version": "0.1-poc",
+  "id": "dpc_matched_filter",
+  "hdl": "vhdl",
+  "hdl_standard": "vhdl-2008",
+  "top_entity": "dpc",
+  "rtl_files": [
+    "dpc_pkg.vhd",
+    "dpc.vhd"
+  ],
+  "metadata": {
+    "name": "Digital Pulse Compression (DPC) Matched Filter",
+    "version": "1.0.0-m2c",
+    "author": "fpga_ai Track 1 (EXP001)"
+  },
+  "functional_summary": "Complex matched filter / digital pulse compression block computing y[n] = sum_{k=0}^{P-1} conj(r[k]) * x[n+k] in IEEE 754 binary32 arithmetic with parameterized parallel MAC lanes (G_LANES) and valid/ready streaming handshakes for reference pulse load, input range-gate block, and output.",
+  "tags": [
+    "dsp",
+    "matched_filter",
+    "dpc",
+    "radar",
+    "complex_float32",
+    "valid_ready"
+  ],
+  "dependencies": [
+    "ieee.std_logic_1164",
+    "ieee.numeric_std",
+    "ieee.fixed_float_types",
+    "ieee.float_pkg"
+  ],
+  "clocking": {
+    "domain": "clk",
+    "freq_mhz": null,
+    "reset_name": "rst",
+    "reset_polarity": "active_high",
+    "reset_sync": true
+  },
+  "interfaces": [
+    {
+      "name": "ref",
+      "protocol": "valid_ready",
+      "direction": "slave",
+      "data_width": 64,
+      "has_tready": true,
+      "has_tlast": false,
+      "ports": {
+        "valid": "ref_valid",
+        "ready": "ref_ready",
+        "data": [
+          "ref_re(31 downto 0)",
+          "ref_im(31 downto 0)"
+        ]
+      }
+    },
+    {
+      "name": "in",
+      "protocol": "valid_ready",
+      "direction": "slave",
+      "data_width": 64,
+      "has_tready": true,
+      "has_tlast": false,
+      "ports": {
+        "valid": "in_valid",
+        "ready": "in_ready",
+        "data": [
+          "in_re(31 downto 0)",
+          "in_im(31 downto 0)"
+        ]
+      }
+    },
+    {
+      "name": "out",
+      "protocol": "valid_ready",
+      "direction": "master",
+      "data_width": 64,
+      "has_tready": true,
+      "has_tlast": true,
+      "ports": {
+        "valid": "out_valid",
+        "ready": "out_ready",
+        "last": "out_last",
+        "data": [
+          "out_re(31 downto 0)",
+          "out_im(31 downto 0)"
+        ]
+      }
+    }
+  ],
+  "numerics": {
+    "signed": true,
+    "format": "complex_ieee754_binary32",
+    "rounding": "round_nearest",
+    "overflow": "ieee754_default"
+  },
+  "temporal": {
+    "initiation_interval": null,
+    "max_latency_cycles": "2*G_N_RG + ceil(G_N_RG / G_LANES) * (G_P + G_LANES - 1)"
+  },
+  "parameters": {
+    "G_N_RG": {
+      "type": "positive",
+      "default": null,
+      "min": 1,
+      "max": null
+    },
+    "G_P": {
+      "type": "positive",
+      "default": null,
+      "min": 1,
+      "max": null
+    },
+    "G_LANES": {
+      "type": "positive",
+      "default": 1,
+      "min": 1,
+      "max": "G_N_RG"
+    }
+  },
+  "qualification": [
+    {
+      "scope": "simulation",
+      "tool": "ghdl 4.1.0 (docker fpga_ai-toolchain:m1-arm64)",
+      "target": "generic",
+      "status": "PASS",
+      "evidence_path": "archive/track1_dpc/experiments/exp001/VALIDATION_M2C.md"
+    },
+    {
+      "scope": "generic_synthesis",
+      "tool": "ghdl --synth + yosys 0.33 (docker fpga_ai-toolchain:m1-arm64)",
+      "target": "generic",
+      "status": "PASS",
+      "evidence_path": "archive/track1_dpc/experiments/exp001/VALIDATION_M2C.md"
+    },
+    {
+      "scope": "postsyn_simulation",
+      "tool": "ghdl 4.1.0 (docker fpga_ai-toolchain:m1-arm64, N1+N2 netlist)",
+      "target": "generic",
+      "status": "PARTIAL",
+      "evidence_path": "archive/track1_dpc/experiments/exp001/RESULTS_M4.md"
+    },
+    {
+      "scope": "target_mapping",
+      "tool": "yosys 0.33 synth_xilinx (no share, F1 flow)",
+      "target": "xilinx_xc7",
+      "status": "PASS",
+      "evidence_path": "archive/track1_dpc/experiments/exp001/RESULTS_M4.md"
+    }
+  ]
+}

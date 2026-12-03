@@ -19,12 +19,15 @@ htmlcov/
 # HDL simulation & cocotb build artifacts
 sim_build/
 **/sim_build/
+build/
+**/build/
 *.cf
 *.o
 e~*.o
 *.ghw
 *.vcd
 *.fst
+*.log
 **/tb/results.xml
 results.xml
 
@@ -50,21 +53,15 @@ yosys_tmp*/
 /tb_smoke_fp32_add
 /tb_smoke_reg
 
-# Local experiment artifacts
-/experiments/edu_register/build/
-/experiments/exp001/results/
+# Archived Track 1 local artifacts
+/archive/track1_dpc/experiments/edu_register/build/
+/archive/track1_dpc/experiments/exp001/results/
+/archive/track1_dpc/experiments/edu_fifo/build/
+/archive/track1_dpc/experiments/edu_complex_arithmetic/build/
+/archive/track1_dpc/experiments/exp001/build/
 
 # Temporary repository transfer archives
 /*.zip
 
-# FIFO experiment artifacts
-/experiments/edu_fifo/build/
-
-# FIFO experiment artifacts
-/experiments/edu_fifo/build/
-
-# Complex arithmetic experiment artifacts
-/experiments/edu_complex_arithmetic/build/
-
-# EXP001 build artifacts
-/experiments/exp001/build/
+# Workstream C generated workspaces
+workspaces/

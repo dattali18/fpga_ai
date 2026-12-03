@@ -1,0 +1,80 @@
+{
+  "schema_version": "0.1-poc",
+  "metadata": {
+    "component_name": "dpc_matched_filter_64",
+    "domain": "radar_dsp",
+    "status": "provisional_pending_expert_review"
+  },
+  "functional_summary": "64-tap complex Digital Pulse Compression (matched filter) operating on streaming 16-bit signed IQ radar samples.",
+  "clocking": {
+    "domain": "aclk",
+    "freq_mhz": 150.0,
+    "reset": {
+      "name": "aresetn",
+      "polarity": "active_low",
+      "sync": "synchronous"
+    }
+  },
+  "interfaces": [
+    {
+      "name": "s_axis_iq",
+      "protocol": "axi4_stream",
+      "direction": "slave",
+      "data_width": 32,
+      "packing": "tdata=Q (signed 16b), tdata[15:0]=I (signed 16b)",
+      "has_tready": true,
+      "has_tlast": true
+    },
+    {
+      "name": "m_axis_iq",
+      "protocol": "axi4_stream",
+      "direction": "master",
+      "data_width": 32,
+      "packing": "tdata=Q (signed 16b), tdata[15:0]=I (signed 16b)",
+      "has_tready": true,
+      "has_tlast": true
+    }
+  ],
+  "parameters": {
+    "NUM_TAPS": 64,
+    "IQ_WIDTH": 16,
+    "COEFF_WIDTH": 16,
+    "COEFF_LOAD_MODE": "compile_time_static"
+  },
+  "numerics": {
+    "signed": true,
+    "input_format": "Q1.15",
+    "accumulator_width": 39,
+    "output_format": "Q1.15",
+    "rounding": "convergent_round_to_even",
+    "overflow": "saturate"
+  },
+  "temporal": {
+    "initiation_interval": 1,
+    "max_latency_cycles": 80,
+    "tlast_behavior": "pipeline_delayed_passthrough_no_flush"
+  },
+  "provenance": {
+    "NUM_TAPS": "user_explicit",
+    "IQ_WIDTH": "user_explicit",
+    "clocking": "user_explicit",
+    "interfaces.protocol": "user_explicit",
+    "interfaces.has_tready": "user_explicit",
+    "accumulator_width": "derived (16b + 16b + ceil(log2(64)) + 1)",
+    "COEFF_WIDTH": "assumed_needs_expert_review",
+    "COEFF_LOAD_MODE": "assumed_needs_expert_review",
+    "interfaces.packing": "assumed_needs_expert_review",
+    "interfaces.has_tlast": "assumed_needs_expert_review",
+    "numerics.rounding": "assumed_needs_expert_review",
+    "numerics.overflow": "assumed_needs_expert_review",
+    "temporal.initiation_interval": "assumed_needs_expert_review",
+    "temporal.max_latency_cycles": "assumed_needs_expert_review",
+    "temporal.tlast_behavior": "assumed_needs_expert_review"
+  },
+  "expert_review_items": [
+    "Confirm static compile-time coefficients vs. runtime AXI4-Lite reloadable taps.",
+    "Confirm 16-bit Q1.15 output with convergent rounding + saturation vs. full-precision accumulator output.",
+    "Confirm TLAST delayed passthrough (continuous range-gate stream) vs. flushing filter state on TLAST.",
+    "Confirm IQ packing order in 32-bit TDATA (=Q, [15:0]=I) matches system convention."
+  ]
+}
