@@ -1,0 +1,22 @@
+{
+  "name": "signed24_registered_adder",
+  "kind": "adder",
+  "operand_width": 24,
+  "signed": true,
+  "output_mode": "registered",
+  "overflow": "full",
+  "clock_period_ns": 7.0,
+  "reset": "sync_active_high",
+  "interface": "valid_in_out",
+  "sources": {
+    "name": "user",
+    "kind": "user",
+    "operand_width": "user",
+    "signed": "user",
+    "output_mode": "user",
+    "overflow": "clarified",
+    "clock_period_ns": "clarified",
+    "reset": "project_default",
+    "interface": "project_default"
+  }
+}

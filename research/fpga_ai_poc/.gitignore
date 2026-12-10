@@ -1,0 +1,16 @@
+# Generated FPGA workspaces
+output/
+output_*/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.ruff_cache/
+
+# Build artifacts
+*.o
+*.cf
+*.ghw
+*.vcd

@@ -1,0 +1,6 @@
+# Only these explicit defaults may be applied by the coding agent.
+# The agent must record each defaulted field in sources as project_default.
+reset: sync_active_high
+interface: valid_in_out
+# Intentionally unspecified: operand_width, signed, output_mode, overflow,
+# clock_period_ns. Ask user for missing mandatory fields unless explicitly supplied.

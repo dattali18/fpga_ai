@@ -1,0 +1,26 @@
+schema_version: 1
+id: adder_v1
+kind: adder
+description: >-
+  Generic two-operand binary adder for signed or unsigned integer vectors,
+  combinational or single-output-register operation, with valid_in/valid_out,
+  and selectable N-bit wraparound or N+1-bit full-precision results.
+tags: [add, sum, arithmetic, integer, signed, unsigned, valid, register, combinational]
+language: VHDL-2008
+rtl_file: rtl/arithmetic_adder.vhd
+capabilities:
+  operand_width: {min: 2, max: 256}
+  signed: [true, false]
+  output_mode: [combinational, registered]
+  overflow: [wrap, full]
+  reset: sync_active_high
+  interface: valid_in_out
+generics:
+  G_WIDTH: operand_width
+  G_SIGNED: signed
+  G_REGISTERED: 'output_mode == registered'
+  G_FULL_PRECISION: 'overflow == full'
+  G_RESULT_WIDTH: 'operand_width + (overflow == full)'
+qualification:
+  status: example_unverified
+  note: No timing closure, device compatibility, or FPGA synthesis has been established.
